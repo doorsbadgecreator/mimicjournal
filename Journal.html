@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roblox Mimic Journal</title>
+<style>
+:root{--paper:#ead5c4;--red:#a51c20}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#030201;color:var(--paper);font-family:Georgia,"Times New Roman",serif}
+body{min-height:100vh;overflow:hidden;position:relative;isolation:isolate}
+body:before{content:"";position:fixed;inset:0;z-index:-3;background:repeating-linear-gradient(2deg,#160d08 0 7px,#29180f 8px 10px,#0b0604 11px 15px,#21140d 16px 20px);filter:contrast(1.25) brightness(.55)}
+body:after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:repeating-linear-gradient(89deg,transparent 0 70px,#0008 71px 73px,transparent 74px 142px),radial-gradient(ellipse at 23% 20%,#8a120e38 0 2%,transparent 12%),radial-gradient(ellipse at 74% 84%,#75100d30 0 2%,transparent 15%),radial-gradient(ellipse at center,transparent 25%,#000 100%)}
+#flicker{position:fixed;inset:0;z-index:10;pointer-events:none;background:#000;opacity:0;transition:opacity 80ms}
+.page{position:relative;min-height:100vh;width:100%;padding:clamp(24px,5vw,64px);display:flex;flex-direction:column;justify-content:center;align-items:center}
+.topline{position:absolute;top:clamp(22px,4vh,42px);left:clamp(24px,5vw,64px);right:clamp(24px,5vw,64px);display:flex;justify-content:space-between;align-items:center;gap:12px;text-transform:uppercase;letter-spacing:.16em;font:11px Arial,sans-serif;color:#d0b7a8;z-index:2}
+.stamp{border:1px solid #a31c20;padding:7px 10px;color:#e04a4d;text-shadow:0 0 8px #700;transform:rotate(-4deg);font-weight:bold}
+h1{margin:0 0 8px;text-align:center;font-size:clamp(34px,6vw,62px);line-height:.95;letter-spacing:-.04em;font-weight:900;text-transform:uppercase;text-shadow:0 3px 10px #000}
+.subtitle{text-align:center;color:#e6cfc0;text-shadow:0 2px 4px #000;font:12px Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;margin:14px 0 34px}
+.menu{display:flex;flex-direction:column;align-items:center;gap:16px;width:min(100%,430px);margin-top:10px}
+.menu-btn{width:100%;min-height:72px;color:#ead8cc;background:linear-gradient(145deg,#321a17,#170907 65%,#080303);border:3px ridge #3b1718;box-shadow:5px 5px 0 #000,inset 0 0 24px #090202;text-shadow:0 2px 5px #000;display:flex;align-items:center;justify-content:center;gap:16px;cursor:pointer;font:900 clamp(18px,3vw,25px) Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;transition:transform .2s,box-shadow .2s}
+.menu-btn:nth-child(2){transform:rotate(.7deg);width:92%}.menu-btn:nth-child(3){transform:rotate(-.3deg);width:88%}
+.menu-btn:hover{background:linear-gradient(145deg,#4b211f,#230d0c);transform:translate(-2px,-2px);box-shadow:7px 7px 0 #000}
+.num{font:12px Arial,sans-serif;color:#d43a3d;border-right:1px solid #7b4943;padding-right:14px}
+.bottom{position:absolute;left:clamp(24px,5vw,64px);bottom:clamp(24px,5vh,54px);z-index:2}
+.badge-cta{display:flex;align-items:center;gap:12px;color:#d94a4c;text-decoration:none;text-shadow:0 2px 5px #000}
+.badge-cta img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 0 7px #5b090b);border:1px solid #4b1718;background:#100606;padding:4px}
+.badge-cta strong{display:block;font:italic bold 16px Georgia,serif;text-decoration:underline;text-underline-offset:4px}
+.badge-cta small{display:block;margin-top:7px;font:10px Arial,sans-serif;letter-spacing:.12em;color:#d5bdb1}
+.corner-mark{position:absolute;right:30px;bottom:28px;font:10px Arial,sans-serif;letter-spacing:.15em;color:#a33a39;transform:rotate(-8deg);z-index:2}
+.sound-toggle{position:absolute;right:clamp(24px,5vw,64px);bottom:clamp(24px,5vh,54px);z-index:3;border:1px solid #6b2021;background:#100605;color:#e5c9bc;padding:9px 12px;font:10px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.social-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.social-tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:13px 8px;border:1px solid #582221;background:#100706;color:#e8d3c5;text-decoration:none;min-height:110px}
+.social-tile img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 0 6px #5d1114)}
+.social-tile span{font:11px Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.overlay{position:fixed;inset:0;background:#000e;display:none;place-items:center;padding:18px;z-index:5}
+.overlay.show{display:grid}
+.dialog{width:min(100%,560px);max-height:85vh;overflow:auto;background:radial-gradient(ellipse at top,#3a201b,#150807 75%);color:#ead8cc;border:3px ridge #3b1718;box-shadow:8px 8px 0 #000;padding:28px;position:relative}
+.dialog h2{margin:0 40px 18px 0;font:900 28px Arial,sans-serif;text-transform:uppercase}
+.dialog p{font-size:17px;line-height:1.5}
+.close{position:absolute;right:16px;top:14px;border:2px solid #7a3230;background:#100605;color:#f0d8ca;width:34px;height:34px;font:bold 20px Arial;cursor:pointer}
+.entry{border-top:1px solid #6c3934;padding:13px 0}
+#journalStage{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:transparent;perspective:1400px}
+#journalStage.open{display:flex}
+#journal{position:relative;width:min(76vw,900px);height:min(80vh,700px);display:flex;align-items:center;justify-content:center;transform-origin:center;filter:drop-shadow(0 30px 30px #000)}
+#journal.dropping{animation:dropBook .9s cubic-bezier(.2,.7,.25,1) both}
+@keyframes dropBook{0%{transform:translateY(-75vh) rotateX(28deg) rotateZ(-13deg) scale(.68);opacity:0}55%{opacity:1}75%{transform:translateY(2vh) rotateX(0) rotateZ(3deg) scale(1.02)}100%{transform:translateY(0) rotateX(0) rotateZ(0) scale(1)}}
+#bookPage{width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 0 12px #000)}
+#bookPage.flip{animation:pageFlip .42s ease-in-out}
+@keyframes pageFlip{0%{transform:rotateY(0) scaleX(1);opacity:1}45%{transform:rotateY(78deg) scaleX(.18);opacity:.5}55%{transform:rotateY(-78deg) scaleX(.18);opacity:.5}100%{transform:rotateY(0) scaleX(1);opacity:1}}
+.book-arrow{position:fixed;top:50%;transform:translateY(-50%);z-index:22;width:clamp(42px,6vw,72px);height:clamp(60px,10vw,100px);border:0;background:transparent;cursor:pointer;display:grid;place-items:center;filter:drop-shadow(0 4px 8px #000)}
+.book-arrow img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;display:block}.book-arrow img[src$="Arrow.png"]{filter:brightness(0) saturate(100%) invert(76%) sepia(13%) saturate(470%) hue-rotate(326deg) brightness(90%)}#prevPage img{transform:scaleX(-1)}.book-arrow.arrow-fallback:after{content:'';width:24px;height:24px;border-top:4px solid #b9a294;border-right:4px solid #b9a294;transform:rotate(45deg)}#prevPage.arrow-fallback:after{transform:rotate(-135deg)}
+.book-arrow:before{content:none}
+#prevPage{left:2vw}#prevPage:before{transform:rotate(-135deg)}#nextPage{right:2vw}#nextPage:before{transform:rotate(45deg)}
+#closeJournal{position:fixed;top:20px;right:24px;z-index:23;border:1px solid #7a2929;background:#120605;color:#e8d3c5;padding:10px 14px;font:11px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+#pageCounter{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);color:#bda79a;font:11px Arial,sans-serif;letter-spacing:.15em;text-shadow:0 2px 5px #000}
+@media(max-width:600px){.page{padding:24px}.topline{font-size:9px}.menu-btn{min-height:62px}.bottom{bottom:90px}.sound-toggle{bottom:24px}.corner-mark{right:15px;font-size:8px}#journal{width:88vw;height:72vh}.social-grid{grid-template-columns:repeat(3,1fr)}.social-tile img{width:38px;height:38px}}
+
+#mainMenu{transition:opacity .45s ease}
+#mainMenu .menu{transition:opacity .2s}
+#mainMenu.swept .menu-btn{opacity:0;pointer-events:none;transition:transform .72s cubic-bezier(.6,0,.9,.3),opacity .35s}
+#mainMenu.swept .menu-btn:nth-child(1){transform:translateX(-125vw) rotate(-32deg)}
+#mainMenu.swept .menu-btn:nth-child(2){transform:translateX(125vw) rotate(28deg)}
+#mainMenu.swept .menu-btn:nth-child(3){transform:translateX(-125vw) rotate(-24deg)}
+#mainMenu.restoring .menu-btn{opacity:0;transform:translateY(65vh) rotate(8deg);transition:none}
+#mainMenu.restoring .menu-btn:nth-child(2){transform:translateY(65vh) rotate(-8deg)}
+#mainMenu.restoring .menu-btn:nth-child(3){transform:translateY(65vh) rotate(5deg)}
+#mainMenu.restoring.settle .menu-btn{opacity:1;transform:translateY(0) rotate(0);transition:transform .55s cubic-bezier(.2,.8,.25,1),opacity .35s}
+#mainMenu.restoring.settle .menu-btn:nth-child(2){transition-delay:.09s}
+#mainMenu.restoring.settle .menu-btn:nth-child(3){transition-delay:.18s}
+#handActor{position:fixed;left:-32vw;top:36vh;width:clamp(150px,22vw,280px);height:auto;z-index:30;pointer-events:none;opacity:0;filter:drop-shadow(0 14px 12px #000)}
+#handActor.open-sweep{opacity:1;animation:handSweepOpen .95s cubic-bezier(.25,.7,.25,1) forwards}
+#handActor.place-book{opacity:1;animation:handPlace .85s cubic-bezier(.2,.75,.25,1) forwards}
+#handActor.close-sweep{opacity:1;animation:handSweepClose .85s cubic-bezier(.25,.7,.25,1) forwards}
+@keyframes handSweepOpen{0%{left:-32vw;top:38vh;transform:rotate(-14deg)}45%{top:31vh;transform:rotate(5deg)}100%{left:115vw;top:39vh;transform:rotate(15deg);opacity:0}}
+@keyframes handPlace{0%{left:112vw;top:18vh;transform:rotate(25deg) scale(.9);opacity:0}20%{opacity:1}70%{left:55vw;top:30vh;transform:rotate(3deg) scale(1)}100%{left:56vw;top:42vh;transform:rotate(-4deg) scale(.94);opacity:0}}
+@keyframes handSweepClose{0%{left:112vw;top:42vh;transform:rotate(15deg)}100%{left:-35vw;top:35vh;transform:rotate(-20deg);opacity:0}}
+#journal{opacity:0}
+#journal.dropping{opacity:1;animation:placeBook .95s cubic-bezier(.18,.72,.25,1) both}
+#journal.swept-away{opacity:1;animation:sweepBookAway .72s cubic-bezier(.6,0,.9,.3) both}
+@keyframes placeBook{0%{transform:translate(48vw,-18vh) rotateZ(22deg) rotateX(35deg) scale(.58);opacity:0}18%{opacity:1}68%{transform:translate(1vw,2vh) rotateZ(-5deg) rotateX(2deg) scale(1.03)}84%{transform:translate(0,-.8vh) rotateZ(1.5deg) scale(1)}100%{transform:translate(0,0) rotateZ(0) rotateX(0) scale(1);opacity:1}}
+@keyframes sweepBookAway{0%{transform:translate(0,0) rotateZ(0) scale(1);opacity:1}100%{transform:translate(120vw,-18vh) rotateZ(28deg) scale(.72);opacity:0}}
+#journalStage.open{background:radial-gradient(ellipse at center,#10080612 20%,#0004 100%)}
+@media(max-width:600px){#handActor{width:45vw}}
+
+#mainMenu.swept .topline{opacity:0;transform:translateY(-55vh) rotate(-9deg);transition:transform 1.25s cubic-bezier(.45,0,.8,.25),opacity .7s}
+#mainMenu.swept h1{opacity:0;transform:translateX(-115vw) rotate(-12deg);transition:transform 1.3s cubic-bezier(.45,0,.8,.25),opacity .7s}
+#mainMenu.swept .subtitle{opacity:0;transform:translateX(115vw) rotate(9deg);transition:transform 1.3s cubic-bezier(.45,0,.8,.25),opacity .7s}
+#mainMenu.swept .bottom{opacity:0;transform:translateX(-120vw) rotate(-18deg);transition:transform 1.35s cubic-bezier(.45,0,.8,.25),opacity .7s}
+#mainMenu.swept .corner-mark{opacity:0;transform:translateX(110vw) rotate(18deg);transition:transform 1.2s cubic-bezier(.45,0,.8,.25),opacity .6s}
+#soundToggle.swept-away{opacity:0!important;transform:translateY(120vh) rotate(14deg);transition:transform 1.2s cubic-bezier(.45,0,.8,.25),opacity .65s}
+#mainMenu.restoring .topline,#mainMenu.restoring h1,#mainMenu.restoring .subtitle,#mainMenu.restoring .bottom,#mainMenu.restoring .corner-mark{opacity:0;transition:none}
+#mainMenu.restoring.settle .topline,#mainMenu.restoring.settle h1,#mainMenu.restoring.settle .subtitle,#mainMenu.restoring.settle .bottom,#mainMenu.restoring.settle .corner-mark{opacity:1;transform:translate(0,0) rotate(0);transition:transform .8s cubic-bezier(.2,.8,.25,1),opacity .55s}
+#mainMenu.restoring .topline{transform:translateY(-50vh)}
+#mainMenu.restoring h1{transform:translateX(-80vw)}
+#mainMenu.restoring .subtitle{transform:translateX(80vw)}
+#mainMenu.restoring .bottom{transform:translateX(-80vw)}
+#mainMenu.restoring .corner-mark{transform:translateX(80vw)}
+#soundToggle.restoring{opacity:0!important;transform:translateY(70vh);transition:none}
+#soundToggle.restoring.settle{opacity:1!important;transform:translateY(0);transition:transform .7s,opacity .5s}
+#handActor.open-sweep{animation:handSweepOpen 1.55s cubic-bezier(.2,.65,.2,1) forwards}
+#handActor.place-book{animation:handPlace 1.35s cubic-bezier(.18,.72,.25,1) forwards}
+#handActor.close-sweep{animation:handSweepClose 1.45s cubic-bezier(.2,.65,.2,1) forwards}
+@keyframes handSweepOpen{0%{left:-38vw;top:39vh;transform:rotate(-20deg) scale(.9);opacity:0}12%{opacity:1}42%{left:30vw;top:30vh;transform:rotate(3deg) scale(1.03)}68%{left:70vw;top:34vh;transform:rotate(10deg) scale(1)}100%{left:118vw;top:43vh;transform:rotate(18deg) scale(.92);opacity:0}}
+@keyframes handPlace{0%{left:115vw;top:12vh;transform:rotate(27deg) scale(.85);opacity:0}18%{opacity:1}48%{left:62vw;top:27vh;transform:rotate(8deg) scale(1)}78%{left:54vw;top:39vh;transform:rotate(-2deg) scale(.97)}100%{left:55vw;top:44vh;transform:rotate(-5deg) scale(.92);opacity:0}}
+@keyframes handSweepClose{0%{left:112vw;top:43vh;transform:rotate(18deg) scale(.95);opacity:0}15%{opacity:1}55%{left:45vw;top:34vh;transform:rotate(0) scale(1)}100%{left:-38vw;top:36vh;transform:rotate(-22deg) scale(.9);opacity:0}}
+#journal.dropping{animation:placeBook 1.35s cubic-bezier(.18,.72,.25,1) both}
+@keyframes placeBook{0%{transform:translate(48vw,-18vh) rotateZ(22deg) rotateX(35deg) scale(.58);opacity:0}18%{opacity:1}68%{transform:translate(1vw,2vh) rotateZ(-5deg) rotateX(2deg) scale(1.03)}84%{transform:translate(0,-.8vh) rotateZ(1.5deg) scale(1)}100%{transform:translate(0,0) rotateZ(0) rotateX(0) scale(1);opacity:1}}
+#journal.swept-away{animation:sweepBookAway 1.25s cubic-bezier(.45,0,.8,.25) both}
+@keyframes sweepBookAway{0%{transform:translate(0,0) rotateZ(0) scale(1);opacity:1}100%{transform:translate(120vw,-18vh) rotateZ(28deg) scale(.72);opacity:0}}
+
+#stuffReveal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s,visibility .45s;background:radial-gradient(ellipse at center,#08040388,#000b)}
+#stuffReveal.visible{opacity:1;visibility:visible;pointer-events:auto;display:grid}
+#stuffCard{position:relative;width:min(520px,88vw);min-height:300px;padding:30px;background:linear-gradient(145deg,#26110f,#080303 70%);border:3px ridge #54201f;box-shadow:10px 12px 0 #000,inset 0 0 40px #000;transform:rotateY(-90deg) translateX(40px);opacity:0;transition:transform .65s cubic-bezier(.2,.8,.2,1),opacity .4s}
+#stuffReveal.visible #stuffCard{transform:rotateY(0) translateX(0);opacity:1}
+#stuffCard h2{margin:0 0 8px;font:900 clamp(25px,4vw,36px) Arial,sans-serif;text-transform:uppercase;text-shadow:0 3px 8px #000}
+#stuffCard .restricted-note{font:10px Arial,sans-serif;letter-spacing:.18em;color:#c84b4b;margin-bottom:20px}
+#stuffBack{position:absolute;right:14px;top:12px;background:#130706;color:#e9d5c8;border:1px solid #78302e;padding:8px 11px;cursor:pointer;font:10px Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+#stuffReveal .social-grid{margin-top:14px}
+#stuffFlipHand{position:fixed;z-index:1001;left:-35vw;top:43vh;width:clamp(140px,19vw,245px);opacity:0;pointer-events:none;filter:drop-shadow(0 12px 12px #000)}
+#stuffFlipHand.active{opacity:1;animation:stuffHandFlip 1.05s cubic-bezier(.2,.7,.25,1) forwards}
+@keyframes stuffHandFlip{0%{left:-35vw;top:44vh;transform:rotate(-18deg)}28%{left:26vw;top:35vh;transform:rotate(5deg)}65%{left:55vw;top:38vh;transform:rotate(13deg)}100%{left:112vw;top:42vh;transform:rotate(20deg);opacity:0}}
+#stuffButton.flipping{transform:perspective(700px) rotateY(180deg) scale(.96)!important;opacity:.25;transition:transform .65s,opacity .5s}
+#stuffButton.returning{transform:perspective(700px) rotateY(0) scale(1)!important;opacity:1;transition:transform .65s,opacity .5s}
+
+#stuffReveal{display:none!important;opacity:0;visibility:hidden;pointer-events:none}
+#stuffReveal.visible{display:grid!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+#stuffReveal.visible #stuffCard{transform:rotateY(0) translateX(0);opacity:1}
+#stuffButton.flipping{animation:buttonFlipOut .7s ease-in-out forwards!important}
+@keyframes buttonFlipOut{0%{transform:perspective(700px) rotateY(0);opacity:1}55%{transform:perspective(700px) rotateY(90deg);opacity:.5}100%{transform:perspective(700px) rotateY(180deg);opacity:0}}
+#stuffButton.returning{animation:buttonFlipIn .7s ease-in-out forwards!important}
+@keyframes buttonFlipIn{0%{transform:perspective(700px) rotateY(180deg);opacity:0}50%{transform:perspective(700px) rotateY(90deg);opacity:.5}100%{transform:perspective(700px) rotateY(0);opacity:1}}
+
+/* My Stuff reveal/return choreography */
+#stuffReveal{position:fixed!important;inset:0!important;z-index:99999!important;display:none;place-items:center;padding:22px;opacity:0;visibility:hidden;pointer-events:none;background:radial-gradient(ellipse at center,#080403dd,#000f);transition:opacity .32s ease,visibility .32s ease}
+#stuffReveal.visible{display:grid!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+#stuffCard{position:relative;width:min(520px,88vw);min-height:300px;padding:30px;background:linear-gradient(145deg,#26110f,#080303 70%);border:3px ridge #54201f;box-shadow:10px 12px 0 #000,inset 0 0 40px #000;transform:perspective(900px) rotateY(-85deg) translateX(45px) scale(.86);transform-origin:left center;opacity:0;transition:none}
+#stuffReveal.visible #stuffCard{transform:perspective(900px) rotateY(0) translateX(0) scale(1);opacity:1}
+#stuffCard.card-enter{animation:stuffCardEnter .72s cubic-bezier(.18,.78,.2,1) both}
+#stuffCard.card-exit{animation:stuffCardExit .55s cubic-bezier(.55,.05,.8,.35) both}
+@keyframes stuffCardEnter{0%{transform:perspective(900px) rotateY(-85deg) translateX(45px) scale(.86);opacity:0}65%{transform:perspective(900px) rotateY(8deg) translateX(-5px) scale(1.02);opacity:1}100%{transform:perspective(900px) rotateY(0) translateX(0) scale(1);opacity:1}}
+@keyframes stuffCardExit{0%{transform:perspective(900px) rotateY(0) translateX(0) scale(1);opacity:1}100%{transform:perspective(900px) rotateY(75deg) translateX(35px) scale(.85);opacity:0}}
+#stuffButton.flipping{animation:stuffButtonFlipOut .72s cubic-bezier(.2,.7,.25,1) forwards!important}
+#stuffButton.returning{animation:stuffButtonFlipIn .72s cubic-bezier(.2,.7,.25,1) forwards!important}
+@keyframes stuffButtonFlipOut{0%{transform:perspective(700px) rotateY(0);opacity:1}48%{transform:perspective(700px) rotateY(90deg);opacity:.35}100%{transform:perspective(700px) rotateY(180deg);opacity:0}}
+@keyframes stuffButtonFlipIn{0%{transform:perspective(700px) rotateY(180deg);opacity:0}52%{transform:perspective(700px) rotateY(90deg);opacity:.35}100%{transform:perspective(700px) rotateY(0);opacity:1}}
+#stuffFlipHand{position:fixed!important;z-index:100001!important;left:-35vw;top:43vh;width:clamp(140px,19vw,245px);opacity:0;pointer-events:none;filter:drop-shadow(0 12px 12px #000)}
+#stuffFlipHand.active{opacity:1;animation:stuffHandFlip 1.35s cubic-bezier(.2,.7,.25,1) forwards}
+@keyframes stuffHandFlip{0%{left:-35vw;top:44vh;transform:rotate(-18deg)}28%{left:26vw;top:35vh;transform:rotate(5deg)}65%{left:55vw;top:38vh;transform:rotate(13deg)}100%{left:112vw;top:42vh;transform:rotate(20deg);opacity:0}}
+#stuffBack{position:absolute;right:14px;top:12px;z-index:2;background:#130706;color:#e9d5c8;border:1px solid #78302e;padding:8px 11px;cursor:pointer;font:10px Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+
+/* My Stuff restored to the original standard dialog panel */
+#stuffButton.flipping,#stuffButton.returning{animation:none!important;transform:none!important;opacity:1!important}
+
+/* Mouse-wheel camera zoom and extended tabletop */
+#journalStage{overflow:hidden}
+#journalStage:before{content:"";position:absolute;inset:-25%;z-index:-1;pointer-events:none;background:repeating-linear-gradient(2deg,#160d08 0 7px,#29180f 8px 10px,#0b0604 11px 15px,#21140d 16px 20px),repeating-linear-gradient(90deg,transparent 0 120px,#0008 121px 124px,transparent 125px 240px);background-size:100% 100%;transform:scale(var(--table-extend,1.25));filter:brightness(.58) contrast(1.2)}
+#journal{transition:transform .18s ease-out}
+#journalStage.zoomed #journal{filter:drop-shadow(0 34px 38px #000)}
+#screamerOverlay{position:fixed;inset:0;z-index:200000;background:#000;display:none;align-items:center;justify-content:center}
+#screamerOverlay.active{display:flex}
+#screamerOverlay img{width:100vw;height:100vh;object-fit:cover}
+
+#plushyButton{position:fixed;z-index:24;display:none;width:clamp(42px,6vw,76px);height:clamp(42px,6vw,76px);padding:0;border:0;background:transparent;cursor:pointer;filter:drop-shadow(0 5px 7px #000);animation:plushyWiggle 3.2s ease-in-out infinite}
+#plushyButton img{width:100%;height:100%;object-fit:contain;pointer-events:none;transition:transform .14s ease,filter .14s ease}
+#plushyButton.pressing{animation:plushyPress .38s cubic-bezier(.2,.75,.25,1) both!important;pointer-events:none!important}
+#plushyButton.pressing img{transform:scale(.78) rotate(-9deg);filter:brightness(.72)}
+#plushyButton.teleporting{animation:plushyTeleport .24s ease-out both!important;pointer-events:none!important}
+@keyframes plushyPress{0%{transform:scale(1) rotate(0)}35%{transform:scale(.72) rotate(-12deg)}70%{transform:scale(.84) rotate(7deg)}100%{transform:scale(.78) rotate(0)}}
+@keyframes plushyTeleport{0%{opacity:1;transform:scale(.78)}100%{opacity:0;transform:scale(.15)}}
+#plushyButton.found{display:none!important}
+@keyframes plushyWiggle{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(8deg) scale(1.06)}}
+</style>
+</head>
+<body>
+<div id="flicker"></div>
+<div id="handActor" aria-hidden="true">
+<svg viewBox="0 0 320 190" xmlns="http://www.w3.org/2000/svg">
+ <defs><linearGradient id="skin" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#c7b2a2"/><stop offset=".55" stop-color="#887366"/><stop offset="1" stop-color="#43302b"/></linearGradient></defs>
+ <path d="M0 105 C52 96 92 96 142 93 L190 84 C205 80 218 91 211 102 L184 118 C218 115 240 112 260 110 C279 108 288 119 276 131 L247 146 C270 146 282 157 266 169 L220 180 C170 192 111 177 61 169 L0 164 Z" fill="url(#skin)" stroke="#160b09" stroke-width="8" stroke-linejoin="round"/>
+ <path d="M123 96 L120 51 C119 31 136 27 145 43 L155 85 L158 22 C159 3 179 3 183 23 L188 83 L196 35 C200 17 219 22 219 42 L216 92 L230 61 C238 44 255 54 250 73 L235 119" fill="url(#skin)" stroke="#160b09" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M86 151 C127 160 164 158 197 146" fill="none" stroke="#3a1514" stroke-width="7" stroke-linecap="round"/>
+ <path d="M203 121 l12 8 -10 7 -14 -5z M144 91 l7 11 -12 6 -8 -9z" fill="#7b1718" opacity=".9"/>
+ <g fill="none" stroke="#34221d" stroke-width="4" stroke-linecap="round" opacity=".85">
+  <path d="M132 50 l10 4 M165 32 l12 3 M202 45 l10 4 M235 69 l8 3"/>
+  <path d="M125 73 q9 8 18 3 M165 63 q9 8 17 2 M198 72 q8 8 16 2 M222 96 q7 6 14 1"/>
+  <path d="M75 129 q18 9 36 7 M100 145 q15 7 31 5 M157 164 q18 3 34 -3"/>
+ </g>
+ <g fill="#d7c6b8" stroke="#30201b" stroke-width="3">
+  <path d="M124 39 q8 -10 15 1 l2 14 -14 2z"/>
+  <path d="M160 18 q9 -10 17 1 l2 17 -15 1z"/>
+  <path d="M198 31 q9 -9 17 2 l-1 15 -15 0z"/>
+  <path d="M232 58 q8 -8 15 2 l-3 14 -13 -1z"/>
+ </g>
+ <path d="M0 151 L55 155 L61 169 L0 164 Z" fill="#21110f" stroke="#100706" stroke-width="5"/>
+ <path d="M8 154 L52 158" stroke="#6d4a3c" stroke-width="3" opacity=".8"/>
+
+ <!-- Extra anatomical detail: tendons, knuckles, creases and mottled scars -->
+ <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M133 91 C137 77 133 63 133 49 M171 85 C174 66 172 48 173 29 M205 88 C211 69 210 55 210 43 M233 111 C242 94 244 82 244 71"
+        stroke="#d8c4b3" stroke-width="3.2" opacity=".62"/>
+  <path d="M128 62 q8 5 15 0 M160 49 q10 6 20 0 M194 57 q9 5 17 0 M224 82 q8 5 15 0"
+        stroke="#33211b" stroke-width="2.8" opacity=".9"/>
+  <path d="M145 112 C160 119 173 119 187 113 M190 132 C204 127 218 127 231 130 M112 126 q17 7 31 4 M89 158 q24 8 48 8"
+        stroke="#d0b3a0" stroke-width="2.4" opacity=".5"/>
+  <path d="M146 103 C153 111 160 114 168 114 M183 101 C190 108 198 110 206 108 M218 111 q7 3 12 1"
+        stroke="#241512" stroke-width="2" opacity=".85"/>
+  <path d="M68 117 C93 110 111 110 127 113 M65 136 C87 142 103 143 121 141 M145 149 q20 4 38 -1"
+        stroke="#4c3027" stroke-width="3" opacity=".65"/>
+ </g>
+ <g fill="#241512" opacity=".45">
+  <ellipse cx="139" cy="57" rx="3" ry="6" transform="rotate(-12 139 57)"/>
+  <ellipse cx="177" cy="41" rx="3" ry="7" transform="rotate(-8 177 41)"/>
+  <ellipse cx="211" cy="55" rx="3" ry="6" transform="rotate(9 211 55)"/>
+  <ellipse cx="242" cy="83" rx="3" ry="5" transform="rotate(15 242 83)"/>
+  <circle cx="102" cy="121" r="2.5"/><circle cx="117" cy="134" r="2"/><circle cx="168" cy="145" r="2.5"/>
+ </g>
+ <g fill="none" stroke="#170b09" stroke-width="1.5" opacity=".65">
+  <path d="M137 43 l-4 6 5 3 -3 5 M171 23 l-4 5 5 4 -4 6 M207 37 l-4 5 5 3 -2 5 M240 63 l-4 4 4 4"/>
+  <path d="M78 145 l8 2 M94 149 l6 2 M116 153 l8 1 M151 166 l9 1 M177 165 l8 -1"/>
+ </g>
+
+ <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M128 45 C126 58 130 72 133 86 M164 24 C162 43 166 63 170 82 M201 39 C198 55 201 72 205 86 M237 65 C233 80 231 96 226 109"
+   stroke="#e0cabb" stroke-width="2" opacity=".7"/>
+  <path d="M126 55 q7 7 16 1 M160 43 q11 7 21 0 M194 52 q10 7 20 0 M225 76 q9 6 16 0"
+   stroke="#261713" stroke-width="2.2" opacity=".95"/>
+  <path d="M132 96 q9 7 17 5 M156 101 q9 6 17 3 M187 98 q10 8 19 4 M216 105 q7 5 14 2"
+   stroke="#b99b87" stroke-width="2.4" opacity=".7"/>
+  <path d="M98 117 C117 113 132 116 145 121 M84 132 C106 139 123 139 140 136 M72 148 C97 155 120 158 143 155 M150 163 q25 5 48 -2"
+   stroke="#2d1a15" stroke-width="2.5" opacity=".75"/>
+  <path d="M142 117 C153 124 168 126 180 121 M183 126 C196 120 210 120 222 124 M112 146 q16 7 31 5"
+   stroke="#d8b9a5" stroke-width="2" opacity=".55"/>
+  <path d="M134 42 l-4 6 5 4 -3 6 M171 20 l-5 6 5 5 -4 7 M207 35 l-4 5 5 4 -2 5 M241 61 l-4 5 4 5"
+   stroke="#120807" stroke-width="1.8" opacity=".8"/>
+ </g>
+ <g fill="#170b09" opacity=".38">
+  <ellipse cx="139" cy="58" rx="2.5" ry="5" transform="rotate(-15 139 58)"/>
+  <ellipse cx="177" cy="42" rx="2.5" ry="6" transform="rotate(-8 177 42)"/>
+  <ellipse cx="211" cy="56" rx="2.5" ry="5" transform="rotate(9 211 56)"/>
+  <ellipse cx="242" cy="84" rx="2.5" ry="4" transform="rotate(15 242 84)"/>
+  <circle cx="91" cy="124" r="2"/><circle cx="108" cy="131" r="2.5"/><circle cx="122" cy="150" r="2"/><circle cx="167" cy="148" r="2.2"/>
+ </g>
+</svg></div>
+
+<div id="snakeOverlay" aria-hidden="true">
+ <div id="snakeBox">
+  <button id="snakeClose" type="button">×</button>
+  <h2>RESTRICTED // SNAKE</h2>
+  <p>Arrow keys or WASD · eat Hiachis · don't hit yourself</p>
+  <div id="snakeBoard"><canvas id="snakeCanvas" width="600" height="600"></canvas></div>
+  <div id="snakeScore">SCORE: 0</div>
+  <button id="snakeRestart" type="button">RESTART</button>
+ </div>
+</div>
+<audio id="snakeMusic" src="assets/Sounds/OST/snake.mp3" loop preload="auto"></audio>
+<audio id="snakeEatSound" src="assets/sounds/SFX/eat.mp3" preload="auto"></audio>
+<style>
+.stamp{cursor:pointer;font:inherit;background:transparent}
+#snakeOverlay{display:none;position:fixed;inset:0;z-index:150000;background:rgba(4,2,2,.97);align-items:stretch;justify-content:stretch;padding:0}
+#snakeOverlay.active{display:flex}
+#snakeBox{position:relative;width:100vw;height:100dvh;box-sizing:border-box;padding:clamp(12px,2.5vh,28px);border:0;background:radial-gradient(ellipse at center,#1b0d0d,#050303 75%);box-shadow:none;color:#ead8cc;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(5px,1.2vh,14px)}
+#snakeBox h2{font:900 clamp(20px,4vw,32px) Arial;letter-spacing:.12em;color:#d74a4d;margin:0 0 8px}
+#snakeBox p{font:12px Arial;color:#b99e91;margin:0 0 14px}
+#snakeBoard{width:min(92vw,calc(100dvh - 190px));height:min(92vw,calc(100dvh - 190px));aspect-ratio:1;margin:0 auto;border:2px solid #6b2928;background:#100909;flex:0 1 auto}
+#snakeCanvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+#snakeClose,#snakeRestart{background:#210c0c;color:#e9d5c8;border:1px solid #873033;padding:9px 15px;cursor:pointer}
+#snakeClose{position:absolute;right:10px;top:10px;font-size:24px}
+#snakeScore{margin:12px 0;font: bold 13px Arial;letter-spacing:.15em}
+</style>
+
+<main class="page" id="mainMenu">
+  <div class="topline"><span>Field notes · archive 01</span><button class="stamp" id="restrictedSnake" type="button" aria-label="Play Snake">Restricted</button></div>
+  <h1>Roblox<br>Mimic Journal</h1>
+  <div class="subtitle">Stories &amp; Secrets</div>
+  <nav class="menu" aria-label="Main menu">
+    <button class="menu-btn" id="readButton"><span class="num">01</span> Read</button>
+    <button class="menu-btn" data-panel="creators"><span class="num">02</span> Creators</button>
+    <button class="menu-btn" id="stuffButton" data-panel="stuff"><span class="num">03</span> My stuff</button>
+  </nav>
+  <div class="bottom">
+    <a class="badge-cta" href="https://doorsbadgecreator.github.io/badgecreator/" target="_blank" rel="noopener noreferrer">
+      <img src="assets/images/icons/badgecreator.png" alt="Badge Creator icon">
+      <span><strong>↗ Also try this out</strong><small>MAKE YOUR CUSTOM DOORS BADGES</small></span>
+    </a>
+  </div>
+  <div class="corner-mark">DO NOT LOSE THIS JOURNAL · FILE 001</div>
+</main>
+<button class="sound-toggle" id="soundToggle" type="button">♫ Sound: Click to start</button>
+<audio id="lobbyMusic" src="assets/Sounds/OST/LobbyOST.m4a" loop preload="auto"></audio>
+<audio id="flipSound" src="assets/Sounds/SFX/PageFlip.mp3" preload="auto"></audio>
+<section id="journalStage" aria-label="Journal">
+  <div id="screamerOverlay" aria-hidden="true"><img id="screamerImage" alt=""></div>
+  <button id="plushyButton" type="button" aria-label="Plushy hidden item"><img src="assets/Images/icons/plushy.png" alt=""></button>
+  <audio id="plushySound" src="assets/sounds/SFX/pip.mp3" preload="auto"></audio>
+  <div id="journal"><img id="bookPage" src="assets/Images/pages/cover.png" alt="Journal cover"></div>
+  <button id="prevPage" class="book-arrow" aria-label="Previous page"><img src="assets/Arrow.png" alt=""></button>
+  <button id="nextPage" class="book-arrow" aria-label="Next page"><img src="assets/Arrow.png" alt=""></button>
+  <button id="closeJournal">Close journal ×</button>
+  <div id="pageCounter">COVER · 01 / 12</div>
+</section>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+  <section class="dialog"><button class="close" id="close" aria-label="Close">×</button><h2 id="dialogTitle">Creators</h2><div id="dialogContent"></div></section>
+</div>
+<script>
+const panels={
+ creators:`<div class="entry"><strong>TegBS</strong><p>Scripting</p></div>
+ <div class="entry"><strong>fresbarachik91</strong><p>Journal &amp; Idea</p></div>
+ <div class="entry"><strong>MUCDICH</strong><p>Creator of Mimic</p></div>`,
+ stuff:`<div class="entry"><strong>Find us elsewhere</strong><p>Official channels &amp; community links.</p><div class="social-grid">
+ <a class="social-tile" href="https://www.youtube.com/@TegBS" target="_blank" rel="noopener noreferrer"><img src="assets/images/icons/youtube.png" alt="YouTube"><span>YouTube</span></a>
+ <a class="social-tile" href="https://discord.gg/vqM3x597SR" target="_blank" rel="noopener noreferrer"><img src="assets/images/icons/discord.png" alt="Discord"><span>Discord</span></a>
+ <a class="social-tile" href="https://www.tiktok.com/@fresbarachik91" target="_blank" rel="noopener noreferrer"><img src="assets/images/icons/tiktok.png" alt="TikTok"><span>TikTok</span></a>
+ </div></div>`
+};
+
+
+const overlay=document.getElementById('overlay'), dialogTitle=document.getElementById('dialogTitle'), dialogContent=document.getElementById('dialogContent');
+document.querySelectorAll('[data-panel]').forEach(b=>b.addEventListener('click',()=>{
+ if(b.dataset.panel==='creators')return;
+ dialogTitle.textContent=b.textContent.trim();
+ dialogContent.innerHTML=panels[b.dataset.panel];
+ overlay.classList.add('show')
+}));
+function closePanel(){overlay.classList.remove('show')}
+document.getElementById('close').addEventListener('click',closePanel);
+overlay.addEventListener('click',e=>{if(e.target===overlay)closePanel()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePanel();closeJournal()}});
+const music=document.getElementById('lobbyMusic'), soundButton=document.getElementById('soundToggle');
+music.volume=.35;
+function updateSoundLabel(){soundButton.textContent=music.paused?'♫ Sound: Click to start':'♫ Sound: On'}
+async function startMusic(){try{await music.play();updateSoundLabel()}catch(e){soundButton.textContent='♫ Sound: Click to start'}}
+music.addEventListener('play',updateSoundLabel);music.addEventListener('pause',updateSoundLabel);
+soundButton.addEventListener('click',()=>{if(music.paused)startMusic();else{music.pause();updateSoundLabel()}});
+window.addEventListener('load',()=>startMusic());
+
+const stage=document.getElementById('journalStage'), book=document.getElementById('journal'), bookPage=document.getElementById('bookPage'), counter=document.getElementById('pageCounter');
+let cameraZoom=1,screamerActive=false;
+const screamerOverlay=document.getElementById('screamerOverlay'),screamerImage=document.getElementById('screamerImage');
+const screamerAudio=new Audio();
+screamerAudio.preload='auto';
+function applyCameraZoom(){
+ book.style.transform=`scale(${cameraZoom})`;
+ stage.style.setProperty('--table-extend',String(1.2+(1-cameraZoom)*1.8));
+ stage.classList.toggle('zoomed',cameraZoom<.98);
+}
+function resetCameraZoom(){cameraZoom=1;applyCameraZoom()}
+function randomIndex(n){return Math.floor(Math.random()*n)}
+function playScreamer(){
+ if(screamerActive)return;
+ screamerActive=true;
+ const imageNum=randomIndex(5)+1;
+ const soundNum=randomIndex(5)+1;
+ screamerImage.onerror=()=>{screamerImage.onerror=null;finishScreamer()};
+ screamerImage.src=`assets/images/screamers/${imageNum}.jpg`;
+ screamerAudio.onended=finishScreamer;
+ screamerAudio.onerror=finishScreamer;
+ screamerAudio.oncanplaythrough=null;
+ screamerAudio.src=`assets/Sounds/SFX/screamers/${soundNum}.mp3`;
+ screamerAudio.volume=0.12;
+ screamerOverlay.classList.add('active');
+ screamerAudio.load();
+ screamerAudio.play().catch(finishScreamer);
+}
+function finishScreamer(){
+ if(!screamerActive)return;
+ screamerActive=false;
+ screamerOverlay.classList.remove('active');
+ screamerAudio.onended=null;screamerAudio.onerror=null;
+ try{screamerAudio.pause();screamerAudio.currentTime=0;screamerAudio.volume=1}catch(e){}
+ resetCameraZoom();
+}
+stage.addEventListener('wheel',e=>{
+ if(!opened||!stage.classList.contains('open')||screamerActive)return;
+ e.preventDefault();
+ cameraZoom=Math.max(.18,Math.min(1.65,cameraZoom+(e.deltaY<0?.09:-.09)));
+ applyCameraZoom();
+ if(cameraZoom<=.2)playScreamer();
+},{passive:false});
+
+// Custom arrow asset loader: supports common filename spelling/case variants.
+document.querySelectorAll('.book-arrow img').forEach(img=>{
+ const candidates=['assets/Arrow.png','assets/Arror.png','assets/arrow.png','assets/Images/Arrow.png','assets/Images/Arror.png'];
+ let attempt=0;
+ img.onerror=()=>{attempt++;if(attempt<candidates.length)img.src=candidates[attempt];else{img.style.display='none';img.parentElement.classList.add('arrow-fallback') }};
+ img.src=candidates[0];
+});
+
+const monsterPages=[
+ {src:'assets/Images/pages/Monsters/cover.png',label:'Cover'},
+ {src:'assets/Images/pages/Monsters/1.png',label:'Lepus'},
+ {src:'assets/Images/pages/Monsters/2.png',label:'Ringmaster'},
+ {src:'assets/Images/pages/Monsters/3.png',label:'Cheeno'},
+ {src:'assets/Images/pages/Monsters/4.png',label:'X-Gata'},
+ {src:'assets/Images/pages/Monsters/5.png',label:'Naku'},
+ {src:'assets/Images/pages/Monsters/6.png',label:'Ahinagatenaga'},
+ {src:'assets/Images/pages/Monsters/7.png',label:'Shiniachi'},
+ {src:'assets/Images/pages/Monsters/8.png',label:'Kankandara'},
+ {src:'assets/Images/pages/Monsters/9.png',label:'Mini Bunny'},
+ {src:'assets/Images/pages/Monsters/10.png',label:'Unnamed Mork Monster'},
+ {src:'assets/Images/pages/Monsters/11.png',label:'Pre-Revamped Kabocha'},
+ {src:'assets/Images/pages/Monsters/12.png',label:'Comming Soon'}
+];
+const creatorPages=[
+ {src:'assets/Images/pages/Creators/cover.png',label:'Cover'},
+ {src:'assets/Images/pages/Creators/1.png',label:'Teg & Fres_Barchik'},
+ {src:'assets/Images/pages/Creators/2.png',label:'MUCDICH'},
+ {src:'assets/Images/pages/Creators/3.png',label:'Comming Soon'}
+];
+let pages=monsterPages;
+let journalMode='monsters';
+let current=0,opened=false,flipBusy=false;
+function showPage(i){
+ current=Math.max(0,Math.min(pages.length-1,i));
+ bookPage.src=pages[current].src;bookPage.alt=pages[current].label;counter.textContent=pages[current].label;
+ document.getElementById('prevPage').style.visibility=current===0?'hidden':'visible';
+ document.getElementById('nextPage').style.visibility=current===pages.length-1?'hidden':'visible';
+ placePlushy();
+}
+
+const plushyButton=document.getElementById('plushyButton'),plushySound=document.getElementById('plushySound');
+function placePlushy(){
+ if(!plushyButton)return;
+ const isComingSoon=(journalMode==='creators'&&current===3)||(journalMode==='monsters'&&current===12);
+ if(!isComingSoon){plushyButton.style.display='none';return}
+ plushyButton.classList.remove('found');
+ plushyButton.style.display='block';
+ // Keep it within the visible journal page, away from the page title/counter.
+ const rect=book.getBoundingClientRect();
+ const size=Math.min(76,Math.max(42,window.innerWidth*.06));
+ const x=rect.left+size/2+Math.random()*Math.max(0,rect.width-size);
+ const y=rect.top+size/2+Math.random()*Math.max(0,rect.height-size);
+ plushyButton.style.left=(x-size/2)+'px';
+ plushyButton.style.top=(y-size/2)+'px';
+}
+let plushyBusy=false;
+function teleportPlushy(){
+ const rect=book.getBoundingClientRect();
+ const size=Math.min(76,Math.max(42,window.innerWidth*.06));
+ const x=rect.left+size/2+Math.random()*Math.max(0,rect.width-size);
+ const y=rect.top+size/2+Math.random()*Math.max(0,rect.height-size);
+ plushyButton.style.left=(x-size/2)+'px';
+ plushyButton.style.top=(y-size/2)+'px';
+}
+plushyButton.addEventListener('click',async()=>{
+ if(!opened||plushyBusy||plushyButton.style.display==='none')return;
+ plushyBusy=true;
+ plushyButton.disabled=true;
+ plushyButton.classList.remove('found','teleporting','pressing');
+ void plushyButton.offsetWidth;
+ plushyButton.classList.add('pressing');
+ plushySound.currentTime=0;plushySound.volume=1;
+ try{await plushySound.play()}catch(e){}
+ const triggerScreamer=Math.random()<0.005;
+ if(triggerScreamer)playScreamer();
+ // Lock the plushy throughout the press animation, then fade it out and relocate it.
+ setTimeout(()=>{
+   plushyButton.classList.remove('pressing');plushyButton.classList.add('teleporting');
+ },390);
+ setTimeout(()=>{
+   teleportPlushy();
+   plushyButton.classList.remove('teleporting');
+   void plushyButton.offsetWidth;
+   plushyButton.style.opacity='0';
+   plushyButton.style.transition='opacity .18s ease';
+   requestAnimationFrame(()=>{plushyButton.style.opacity='1'});
+   plushyButton.disabled=false;
+   plushyBusy=false;
+ },650);
+});
+
+let transitionBusy=false;
+const mainMenu=document.getElementById('mainMenu'), hand=document.getElementById('handActor');
+function resetHand(){hand.className='';void hand.offsetWidth}
+function openJournal(mode='monsters'){
+ if(opened||transitionBusy)return;
+ journalMode=mode;
+ pages=journalMode==='creators'?creatorPages:monsterPages;
+ opened=true;transitionBusy=true;current=0;resetCameraZoom();
+ mainMenu.classList.add('swept');mainMenu.style.pointerEvents='none';
+ soundButton.classList.add('swept-away');soundButton.style.opacity='0';
+ resetHand();hand.classList.add('open-sweep');
+ setTimeout(()=>{
+   mainMenu.style.opacity='0';
+   stage.classList.add('open');showPage(0);
+   book.classList.remove('dropping','swept-away');book.style.opacity='1';void book.offsetWidth;book.classList.add('dropping');
+   resetHand();hand.classList.add('place-book');
+ },1050);
+ setTimeout(()=>{book.classList.remove('dropping');transitionBusy=false},2450);
+}
+function closeJournal(){
+ if(!opened||transitionBusy)return;
+ transitionBusy=true;opened=false;resetCameraZoom();
+ book.classList.remove('dropping');void book.offsetWidth;book.classList.add('swept-away');
+ resetHand();hand.classList.add('close-sweep');
+ mainMenu.classList.remove('swept');mainMenu.classList.add('restoring');
+ soundButton.classList.remove('swept-away');soundButton.classList.add('restoring');
+ setTimeout(()=>{mainMenu.style.opacity='1'},320);
+ setTimeout(()=>{
+   stage.classList.remove('open');book.classList.remove('swept-away');book.style.opacity='0';
+   mainMenu.style.pointerEvents='auto';soundButton.style.opacity='1';
+   mainMenu.classList.add('settle');soundButton.classList.add('settle')
+ },850);
+ setTimeout(()=>{mainMenu.classList.remove('restoring','settle');soundButton.classList.remove('restoring','settle');resetHand();transitionBusy=false},1550);
+}
+function flip(direction){if(!opened||flipBusy)return;const target=current+direction;if(target<0||target>=pages.length)return;flipBusy=true;const sound=document.getElementById('flipSound');sound.currentTime=0;sound.play().catch(()=>{});bookPage.classList.remove('flip');void bookPage.offsetWidth;bookPage.classList.add('flip');setTimeout(()=>{showPage(target);bookPage.classList.remove('flip');flipBusy=false},420)}
+document.getElementById('readButton').addEventListener('click',()=>openJournal('monsters'));
+document.querySelector('[data-panel="creators"]').addEventListener('click',()=>openJournal('creators'));
+document.getElementById('prevPage').addEventListener('click',()=>flip(-1));
+document.getElementById('nextPage').addEventListener('click',()=>flip(1));
+document.getElementById('closeJournal').addEventListener('click',closeJournal);
+
+// Random brief light dips, with quiet intervals between flickers.
+const flicker=document.getElementById('flicker');
+function scheduleFlicker(){setTimeout(()=>{const dips=1+Math.floor(Math.random()*3);let n=0;function dip(){flicker.style.opacity=(.28+Math.random()*.38).toFixed(2);setTimeout(()=>{flicker.style.opacity='0';n++;if(n<dips)setTimeout(dip,45+Math.random()*90)},55+Math.random()*85)}dip();scheduleFlicker()},2600+Math.random()*7000)}
+scheduleFlicker();
+
+// Restricted stamp launches a small keyboard-controlled Snake game.
+(()=>{
+ const trigger=document.getElementById('restrictedSnake'),overlay=document.getElementById('snakeOverlay'),
+ canvas=document.getElementById('snakeCanvas'),ctx=canvas.getContext('2d'),
+ scoreEl=document.getElementById('snakeScore'),music=document.getElementById('snakeMusic'),lobbyMusic=document.getElementById('lobbyMusic'),eatSound=document.getElementById('snakeEatSound');
+ if(!trigger||!overlay||!ctx)return;
+ const snakeImg=new Image(),appleImg=new Image();
+ snakeImg.src='assets/images/icons/snake.png'; appleImg.src='assets/images/icons/apple.png';
+ const N=20,cell=canvas.width/N;let body,dir,nextDir,apple,score,timer,alive=false,wasLobbyPlaying=false;
+ function placeApple(){do{apple={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}while(body.some(p=>p.x===apple.x&&p.y===apple.y))}
+ function start(){clearInterval(timer);if(music){music.currentTime=0;music.volume=0.22;music.play().catch(()=>{})}body=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];dir={x:1,y:0};nextDir=dir;score=0;alive=true;placeApple();draw();timer=setInterval(step,135)}
+ function draw(){
+  ctx.fillStyle='#100909';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.strokeStyle='rgba(120,55,50,.16)';for(let i=0;i<=N;i++){ctx.beginPath();ctx.moveTo(i*cell,0);ctx.lineTo(i*cell,canvas.height);ctx.moveTo(0,i*cell);ctx.lineTo(canvas.width,i*cell);ctx.stroke()}
+  if(appleImg.complete&&appleImg.naturalWidth)ctx.drawImage(appleImg,apple.x*cell,apple.y*cell,cell,cell);
+  else{ctx.fillStyle='#d74a4d';ctx.beginPath();ctx.arc((apple.x+.5)*cell,(apple.y+.5)*cell,cell*.32,0,Math.PI*2);ctx.fill()}
+  body.forEach((p,i)=>{if(snakeImg.complete&&snakeImg.naturalWidth)ctx.drawImage(snakeImg,p.x*cell,p.y*cell,cell,cell);else{ctx.fillStyle=i?'#78934e':'#a9c46a';ctx.fillRect(p.x*cell+2,p.y*cell+2,cell-4,cell-4)}});
+  scoreEl.textContent='SCORE: '+score+(alive?'':' · GAME OVER');
+ }
+ function step(){dir=nextDir;const head={x:body[0].x+dir.x,y:body[0].y+dir.y};
+  if(head.x<0||head.y<0||head.x>=N||head.y>=N||body.some((p,i)=>i<body.length-1&&p.x===head.x&&p.y===head.y)){alive=false;clearInterval(timer);if(music){music.pause();music.currentTime=0}draw();if(Math.random()<0.05&&typeof playScreamer==='function')playScreamer();return}
+  body.unshift(head);if(head.x===apple.x&&head.y===apple.y){score++;if(eatSound){eatSound.currentTime=0;eatSound.volume=1;eatSound.play().catch(()=>{})}placeApple()}else body.pop();draw()
+ }
+ function key(e){if(!overlay.classList.contains('active'))return;let d;
+  if(e.key==='ArrowUp'||e.code==='KeyW'||e.key.toLowerCase()==='w'||e.key.toLowerCase()==='ц')d={x:0,y:-1};
+  if(e.key==='ArrowDown'||e.code==='KeyS'||e.key.toLowerCase()==='s'||e.key.toLowerCase()==='ы')d={x:0,y:1};
+  if(e.key==='ArrowLeft'||e.code==='KeyA'||e.key.toLowerCase()==='a'||e.key.toLowerCase()==='ф')d={x:-1,y:0};
+  if(e.key==='ArrowRight'||e.code==='KeyD'||e.key.toLowerCase()==='d'||e.key.toLowerCase()==='в')d={x:1,y:0};
+  if(d){e.preventDefault();if(d.x!==-dir.x||d.y!==-dir.y)nextDir=d}
+ }
+ function open(){wasLobbyPlaying=!!(lobbyMusic&&!lobbyMusic.paused);if(lobbyMusic){lobbyMusic.pause()}overlay.classList.add('active');overlay.setAttribute('aria-hidden','false');start()}
+ function close(){overlay.classList.remove('active');overlay.setAttribute('aria-hidden','true');clearInterval(timer);alive=false;if(music){music.pause();music.currentTime=0}if(lobbyMusic&&wasLobbyPlaying){lobbyMusic.play().catch(()=>{})}}
+ trigger.addEventListener('click',open);document.getElementById('snakeClose').addEventListener('click',close);
+ document.getElementById('snakeRestart').addEventListener('click',start);document.addEventListener('keydown',key);
+})();
+
+</script>
+</body>
+</html>
